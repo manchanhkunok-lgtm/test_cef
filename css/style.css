@@ -1,0 +1,136 @@
+:root{
+  --neon:#ffe600;     /* màu neon quanh logo */
+  --edge:#00f0ff;     /* màu viền 2 mép màn */
+  --red:#e71a3c;
+  --blur:14px;        /* độ mờ video nền */
+  --dim:.38;          /* độ tối video nền */
+  --blur-after:6px;   /* độ mờ video sau 3 giây (0px = nét) */
+  --dim-after:.6;     /* độ sáng video sau 3 giây (1 = gốc) */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;
+  font-family:system-ui,"Segoe UI",sans-serif}
+
+/* ===== NỀN ===== */
+.bg{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);
+  object-fit:cover;transition:filter 2s ease, transform 2.5s ease}
+#video{opacity:0;transition:opacity 1.2s ease, filter 2s ease, transform 2.5s ease}
+body.hud #video{opacity:1}
+body.neon .bg{filter:blur(var(--blur)) brightness(var(--dim));transform:scale(1.04)}
+
+/* ===== 1. HAI TẤM MÀN ===== */
+.door{position:fixed;left:0;width:100%;height:50.5%;background:#000;z-index:1}
+.door.top{top:0}
+.door.bottom{bottom:0}
+body.open .door.top{animation:openTop var(--open) forwards}
+body.open .door.bottom{animation:openBottom var(--open) forwards}
+@keyframes openTop{
+  0%{transform:translateY(0);animation-timing-function:cubic-bezier(.45,0,.25,1)}
+  70%{transform:translateY(-20vh)}
+  80%{transform:translateY(-20.8vh);animation-timing-function:cubic-bezier(.85,0,.15,1)}
+  100%{transform:translateY(-105%);visibility:hidden}}
+@keyframes openBottom{
+  0%{transform:translateY(0);animation-timing-function:cubic-bezier(.45,0,.25,1)}
+  70%{transform:translateY(20vh)}
+  80%{transform:translateY(20.8vh);animation-timing-function:cubic-bezier(.85,0,.15,1)}
+  100%{transform:translateY(105%);visibility:hidden}}
+.door::after{content:"";position:absolute;left:0;width:100%;height:5px;opacity:0;background:#fff;
+  box-shadow:0 0 6px 2px var(--edge), 0 0 22px 6px var(--edge), 0 0 0 7px #0006}
+.door.top::after{bottom:0}
+.door.bottom::after{top:0}
+body.open .door::after{animation:seam .7s forwards}
+@keyframes seam{to{opacity:1}}
+
+/* ===== 2-4. LOGO GIỮA ===== */
+.center{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  pointer-events:none}
+.wrap{width:min(52vmin,400px);opacity:0}
+.logo{display:block;width:100%;overflow:visible;transition:filter .5s}
+.logo .shape{filter:brightness(0);transition:filter .5s}
+.logo .line{fill:none;stroke:var(--neon);stroke-width:4;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.logo .halo{stroke-width:14;stroke-opacity:.3}
+
+/* 2. logo đen rất to rồi thu nhỏ dần */
+body.zoom .wrap{animation:shrink 2.2s forwards}
+@keyframes shrink{
+  0%  {opacity:0;transform:scale(3.4);animation-timing-function:cubic-bezier(.3,.1,.2,1)}
+  15% {opacity:1}
+  100%{opacity:1;transform:scale(1)}}
+
+/* 3. neon chạy quanh logo */
+body.neon .logo .line{animation:draw 2.8s cubic-bezier(.45,0,.55,1) forwards}
+@keyframes draw{
+  0%{opacity:0;stroke-dashoffset:1}
+  3%{opacity:1}
+  100%{opacity:1;stroke-dashoffset:0}}
+
+/* 4. lên màu + đập như nhịp tim */
+body.beat .wrap{opacity:1;animation:heart 1.2s ease-in-out 2}
+body.beat .logo .shape{filter:brightness(1)}
+body.beat .logo{filter:drop-shadow(0 0 14px var(--neon))}
+@keyframes heart{
+  0%  {transform:scale(1)}
+  14% {transform:scale(1.22)}
+  28% {transform:scale(1)}
+  42% {transform:scale(1.14)}
+  60%,100%{transform:scale(1)}}
+
+/* 5. logo khép lại thành vệt sáng -> chớp -> tắt */
+body.closing .wrap{opacity:1;animation:collapse .55s cubic-bezier(.7,0,.85,.3) forwards}
+@keyframes collapse{
+  0%  {transform:scale(1,1);filter:brightness(1);opacity:1}
+  80% {transform:scale(1.25,.04);filter:brightness(6);opacity:1}
+  100%{transform:scale(1.5,0);filter:brightness(8);opacity:0}}
+
+.shade{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}
+body.closing .shade{animation:shade 1.8s ease-in-out forwards}
+@keyframes shade{0%{opacity:0}25%,65%{opacity:.92}100%{opacity:0}}
+
+.streak{position:fixed;left:0;right:0;margin:0 auto;top:50%;width:min(92vw,1100px);height:0;z-index:5;
+  opacity:0;pointer-events:none}
+.streak::before,.streak::after{content:"";position:absolute;left:50%;top:0;
+  transform:translate(-50%,-50%)}
+.streak::before{width:100%;height:3px;                 /* lõi sáng mảnh, nhọn 2 đầu */
+  background:linear-gradient(90deg,transparent,#fff8 22%,#fff 50%,#fff8 78%,transparent)}
+.streak::after{width:62%;height:clamp(70px,18vmin,180px);  /* quầng sáng mềm */
+  background:radial-gradient(closest-side,#ffffffb0,#ffffff38 40%,transparent)}
+body.closing .streak{animation:streak 1.2s .3s linear forwards}
+@keyframes streak{
+  0%  {opacity:0;transform:scale(.25,1)}
+  18% {opacity:1;transform:scale(1,1);filter:brightness(1)}
+  55% {opacity:1;transform:scale(1.05,.8)}
+  66% {opacity:1;transform:scale(1.15,2.4);filter:brightness(2)}   /* chớp */
+  76% {opacity:1;transform:scale(.9,.5)}
+  100%{opacity:0;transform:scale(0,.1)}}
+
+body.hud .center{display:none}
+.corner{position:fixed;z-index:3;top:max(18px,3vmin);right:max(18px,3vmin);
+  width:clamp(70px,13vmin,120px);opacity:0}
+body.hud .corner{animation:fadeIn .6s .3s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.corner{height:auto;filter:drop-shadow(0 0 7px var(--neon))}
+
+/* ===== 6. LOADING DƯỚI ĐÁY ===== */
+.loader{position:fixed;left:0;right:0;bottom:0;z-index:3;color:#fff;
+  padding-top:40px;background:linear-gradient(transparent,#000c);
+  opacity:0;transform:translateY(100%);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+body.loading .loader{opacity:1;transform:none}
+.row{display:flex;justify-content:space-between;align-items:center;padding:0 4vw 14px}
+.num{font-size:clamp(34px,7vmin,56px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+.num small{font-size:.4em;margin-left:4px;color:var(--neon);font-weight:500}
+#status{margin-top:8px;font-size:11px;letter-spacing:.4em;color:#ffffffa6}
+.spinner{width:34px;height:34px;border-radius:50%;
+  border:3px solid #ffffff26;border-top-color:var(--neon);
+  filter:drop-shadow(0 0 5px var(--neon));animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+body.done .spinner{animation:none;border-color:var(--neon)}
+.bar{height:6px;width:100%;background:#ffffff1f}
+#fill{position:relative;overflow:hidden;height:100%;width:0;
+  background:linear-gradient(90deg,var(--red),#ff9d00,var(--neon));box-shadow:0 0 14px var(--neon)}
+#fill::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,#fff,transparent);animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+/* Sau 3 giây: video bớt mờ, sáng hơn một chút */
+body.neon.clear #video{filter:blur(var(--blur-after)) brightness(var(--dim-after))}

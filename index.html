@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Loading</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Nền lúc đầu: thay bằng ảnh của bạn, giữ tên background.png -->
+  <img class="bg" src="images/background.png" alt="">
+  <!-- Video hiện sau khi logo chớp tắt -->
+  <video class="bg" id="video" src="video/background.mp4" preload="auto" loop playsinline></video>
+
+  <div class="door top"></div>
+  <div class="door bottom"></div>
+
+  <div class="center">
+    <div class="wrap">
+      <svg class="logo" viewBox="55 105 485 345" aria-label="Logo">
+        <g class="shape">
+          <polygon fill="#e71a3c" points="257,119 426,119 396,170 287,170 238,253 206,206"/>
+          <polygon fill="#e71a3c" points="255,303 285,354 238,436 68,436 98,385 207,385"/>
+          <polygon fill="#fff"    points="275,211 344,333 467,120 526,120 343,432 246,261"/>
+        </g>
+        <g>
+          <polygon class="line halo" pathLength="1" points="257,119 426,119 396,170 287,170 238,253 206,206"/>
+          <polygon class="line halo" pathLength="1" points="255,303 285,354 238,436 68,436 98,385 207,385"/>
+          <polygon class="line halo" pathLength="1" points="275,211 344,333 467,120 526,120 343,432 246,261"/>
+          <polygon class="line" pathLength="1" points="257,119 426,119 396,170 287,170 238,253 206,206"/>
+          <polygon class="line" pathLength="1" points="255,303 285,354 238,436 68,436 98,385 207,385"/>
+          <polygon class="line" pathLength="1" points="275,211 344,333 467,120 526,120 343,432 246,261"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <img class="corner" src="images/logo.svg" alt="Logo">
+  <div class="shade"></div>
+  <div class="streak"></div>
+
+  <div class="loader">
+    <div class="row">
+      <div>
+        <div class="num"><span id="percent">0</span><small>%</small></div>
+        <div id="status">ĐANG KHỞI TẠO</div>
+      </div>
+      <div class="spinner"></div>
+    </div>
+    <div class="bar"><div id="fill"></div></div>
+  </div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
